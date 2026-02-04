@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>1=2の証明の罠</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        #equation {
+            font-size: 2rem;
+            margin: 20px 0;
+            min-height: 3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        #description {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background-color: #007bff;
+            color: white;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+        }
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .error-reveal {
+            border: 2px solid #e74c3c;
+            background-color: #fdf2f2;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>1=2の証明 (ネタ)</h2>
+    <div id="description">まずは前提から始めましょう...</div>
+    <div id="equation">a = b</div>
+    
+    <div class="controls">
+        <button id="prevBtn" disabled>戻る</button>
+        <button id="nextBtn">次へ進む</button>
+    </div>
+
+    <div id="errorBox" class="error-reveal">
+        <strong>⚠️ ここが間違い！</strong><br>
+        a = b なので、(a - b) は <strong>0</strong> です。<br>
+        数学では「0で割る」ことは定義されていません。
+    </div>
+</div>
+
+<script>
+    const steps = [
+        { eq: "a = b", desc: "まず、aとbが等しいとします。" },
+        { eq: "a² = ab", desc: "両辺に a を掛けます。" },
+        { eq: "a² - b² = ab - b²", desc: "両辺から b² を引きます。" },
+        { eq: "(a + b)(a - b) = b(a - b)", desc: "両辺を因数分解します。" },
+        { eq: "a + b = b", desc: "両辺を <span class='highlight'>(a - b)</span> で割ります。" },
+        { eq: "b + b = b", desc: "前提(a = b)を代入します。" },
+        { eq: "2b = b", desc: "左辺をまとめます。" },
+        { eq: "2 = 1", desc: "両辺を b で割ると...完成！" }
+    ];
+
+    let currentStep = 0;
+    const eqDiv = document.getElementById('equation');
+    const descDiv = document.getElementById('description');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const errorBox = document.getElementById('errorBox');
+
+    function updateStep() {
+        const step = steps[currentStep];
+        eqDiv.innerHTML = step.eq;
+        descDiv.innerHTML = step.desc;
+        
+        // ステップ4（インデックスでは4、表示上5番目）で警告を表示
+        errorBox.style.display = (currentStep >= 4) ? "block" : "none";
+        
+        prevBtn.disabled = currentStep === 0;
+        if (currentStep === steps.length - 1) {
+            nextBtn.innerText = "最初から";
+        } else {
+            nextBtn.innerText = "次へ進む";
+        }
+    }
+
+    nextBtn.onclick = () => {
+        if (currentStep === steps.length - 1) {
+            currentStep = 0;
+        } else {
+            currentStep++;
+        }
+        updateStep();
+    };
+
+    prevBtn.onclick = () => {
+        if (currentStep > 0) {
+            currentStep--;
+            updateStep();
+        }
+    };
+</script>
+
+</body>
+</html>
